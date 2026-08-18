@@ -2,6 +2,9 @@ package com.example.ciphervault;
 
 import java.io.File;
 
+import com.example.ciphervault.crypto.AesEncryptor;
+import com.example.ciphervault.util.FileUtil;
+
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
@@ -53,8 +56,7 @@ public class CipherVaultApp extends Application {
         Label passwordLabel = new Label("Enter Password");
         PasswordField passwordField = new PasswordField();
 
-        Label encryptBtnLabel = new Label("Encrypt");
-        Button encryptButton = new Button();
+        Button encryptButton = new Button("Encrypt");
         encryptButton.setOnAction(event -> {
             String password = passwordField.getText();
 
@@ -81,7 +83,7 @@ public class CipherVaultApp extends Application {
         });
         // your part: build the rest — password field, encrypt/decrypt buttons,
         // and the VBox/Scene/primaryStage wiring, same pattern as study-tracker
-        VBox encryptBox = new VBox(3, passwordField, browseButton);
+        VBox encryptBox = new VBox(10, dropZoneLabel, browseButton, passwordLabel, passwordField, encryptButton);
         encryptBox.setPadding(new Insets(5));
 
         Scene scene = new Scene(encryptBox, 400, 300);
