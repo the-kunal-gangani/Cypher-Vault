@@ -1,20 +1,19 @@
 package com.example.ciphervault;
 
-import com.example.ciphervault.crypto.AesEncryptor;
-import com.example.ciphervault.util.FileUtil;
+import java.io.File;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-
-import java.io.File;
-import java.nio.file.Path;
 
 public class CipherVaultApp extends Application {
 
@@ -51,9 +50,44 @@ public class CipherVaultApp extends Application {
                 dropZoneLabel.setText("Selected: " + selectedFile.getName());
             }
         });
+        Label passwordLabel = new Label("Enter Password");
+        PasswordField passwordField = new PasswordField();
 
+        Label encryptBtnLabel = new Label("Encrypt");
+        Button encryptButton = new Button();
+        encryptButton.setOnAction(event -> {
+            String password = passwordField.getText();
+
+            if (selectedFile == null) {
+                new Alert(Alert.AlertType.WARNING, "No file selected").showAndWait();
+                return;
+            }
+            if (password.isBlank()) {
+                new Alert(Alert.AlertType.WARNING, "Your Password is Empty").showAndWait();
+                return;
+            }
+
+            try {
+                byte[] plaintext = FileUtil.readFile(selectedFile.toPath());
+                byte[] encrypted = AesEncryptor.encrypt(plaintext, password.toCharArray());
+
+                File outputFile = new File(selectedFile.getAbsolutePath() + ".enc");
+                FileUtil.writeFile(outputFile.toPath(), encrypted);
+
+                new Alert(Alert.AlertType.INFORMATION, "Encrypted successfully: " + outputFile.getName()).showAndWait();
+            } catch (RuntimeException e) {
+                new Alert(Alert.AlertType.ERROR, "Encryption failed: " + e.getMessage()).showAndWait();
+            }
+        });
         // your part: build the rest — password field, encrypt/decrypt buttons,
         // and the VBox/Scene/primaryStage wiring, same pattern as study-tracker
+        VBox encryptBox = new VBox(3, passwordField, browseButton);
+        encryptBox.setPadding(new Insets(5));
+
+        Scene scene = new Scene(encryptBox, 400, 300);
+        primaryStage.setTitle("Encrypt");
+        primaryStage.setScene(scene);
+        primaryStage.show();
     }
 
     public static void main(String[] args) {
