@@ -1,0 +1,3 @@
+com\example\ciphervault\util\FileUtil.class
+com\example\ciphervault\crypto\AesEncryptor.class
+com\example\ciphervault\CipherVaultApp.class

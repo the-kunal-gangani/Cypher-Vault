@@ -83,6 +83,57 @@ public class CipherVaultApp extends Application {
         });
         // your part: build the rest — password field, encrypt/decrypt buttons,
         // and the VBox/Scene/primaryStage wiring, same pattern as study-tracker
+        Button decryptButton = new Button("Decrypt");
+        decryptButton.setOnAction(event -> {
+            String password = passwordField.getText();
+
+            // 1. same two validation checks as encrypt (selectedFile == null,
+            // password.isBlank())
+            // — show a WARNING alert and return for each
+            if (selectedFile == null) {
+                new Alert(Alert.AlertType.WARNING, "No file selected").showAndWait();
+                return;
+            }
+            if (password.isBlank()) {
+                new Alert(Alert.AlertType.WARNING, "Your Password is Empty").showAndWait();
+                return;
+            }
+            try {
+                byte[] encryptedData = FileUtil.readFile(selectedFile.toPath());
+                byte[] decrypted = AesEncryptor.decrypt(encryptedData, password.toCharArray());
+
+                String originalName = selectedFile.getName();
+                String outputName;
+                if (originalName.endsWith(".enc")) {
+                    outputName = originalName.substring(0, originalName.length() - 4);
+                } else {
+                    outputName = "decrypted_" + originalName;
+                }
+
+                File outputFile = new File(selectedFile.getParentFile(), outputName);
+                FileUtil.writeFile(outputFile.toPath(), decrypted);
+
+                new Alert(Alert.AlertType.INFORMATION, "Decrypted successfully: " + outputFile.getName()).showAndWait();
+            } catch (RuntimeException e) {
+                new Alert(Alert.AlertType.ERROR, "Decryption failed: " + e.getMessage()).showAndWait();
+            }
+            // 2. read the encrypted bytes: FileUtil.readFile(selectedFile.toPath())
+
+            // 3. call AesEncryptor.decrypt(...) with those bytes and password.toCharArray()
+
+            // 4. figure out an output filename — think about what makes sense:
+            // if selectedFile's name ends with ".enc", strip that suffix off;
+            // otherwise, prepend something like "decrypted_" to the name
+            // (String has methods like .endsWith(...) and .substring(...) that'll help
+            // here)
+
+            // 5. write the decrypted bytes to that output file via FileUtil.writeFile(...)
+
+            // 6. wrap steps 2-5 in try/catch(RuntimeException e) — success shows an
+            // INFORMATION alert, failure shows an ERROR alert (remember: a wrong
+            // password will land here, since AesEncryptor.decrypt throws in that case)
+        });
+
         VBox encryptBox = new VBox(10, dropZoneLabel, browseButton, passwordLabel, passwordField, encryptButton);
         encryptBox.setPadding(new Insets(5));
 
