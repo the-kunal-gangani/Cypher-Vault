@@ -117,24 +117,10 @@ public class CipherVaultApp extends Application {
             } catch (RuntimeException e) {
                 new Alert(Alert.AlertType.ERROR, "Decryption failed: " + e.getMessage()).showAndWait();
             }
-            // 2. read the encrypted bytes: FileUtil.readFile(selectedFile.toPath())
-
-            // 3. call AesEncryptor.decrypt(...) with those bytes and password.toCharArray()
-
-            // 4. figure out an output filename — think about what makes sense:
-            // if selectedFile's name ends with ".enc", strip that suffix off;
-            // otherwise, prepend something like "decrypted_" to the name
-            // (String has methods like .endsWith(...) and .substring(...) that'll help
-            // here)
-
-            // 5. write the decrypted bytes to that output file via FileUtil.writeFile(...)
-
-            // 6. wrap steps 2-5 in try/catch(RuntimeException e) — success shows an
-            // INFORMATION alert, failure shows an ERROR alert (remember: a wrong
-            // password will land here, since AesEncryptor.decrypt throws in that case)
         });
 
-        VBox encryptBox = new VBox(10, dropZoneLabel, browseButton, passwordLabel, passwordField, encryptButton);
+        VBox encryptBox = new VBox(10, dropZoneLabel, browseButton, passwordLabel, passwordField, encryptButton,
+                decryptButton);
         encryptBox.setPadding(new Insets(5));
 
         Scene scene = new Scene(encryptBox, 400, 300);
